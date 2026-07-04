@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>4단계 — 디지털 리터러시 검사</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#222;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{background:#1b2845;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.hdr-t{font-size:.8rem;font-weight:700}
+.hdr-tm{font-size:.82rem;font-weight:700;background:white;color:#1b2845;padding:4px 14px;border-radius:4px}
+.wrap{display:grid;grid-template-columns:195px 1fr;flex:1;overflow:hidden}
+.sb{background:#f0f0f0;border-right:1px solid #d0d0d0;overflow-y:auto;padding:8px 7px;display:flex;flex-direction:column;gap:6px}
+.sb-mod{background:#1b2845;color:white;border:none;border-radius:4px;padding:7px 9px;font-size:.71rem;font-weight:700;cursor:default;text-align:left;width:100%;font-family:inherit}
+.sb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.sb-q{height:28px;border:none;border-radius:3px;background:#ccc;color:#555;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
+.sb-q.cur{background:#1a73e8;color:white;cursor:default}
+.sb-q.done{background:#555;color:white}
+.sb-leg{margin-top:auto;border:1px solid #ccc;border-radius:4px;padding:7px 9px;font-size:.66rem;color:#555;background:white;line-height:1.9}
+.main{overflow-y:auto;padding:26px 44px 60px;background:white}
+.q-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.q-badge{min-width:42px;height:42px;background:#1a73e8;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;line-height:1.2;text-align:center}
+.q-txt{font-size:.91rem;line-height:1.7}
+.q-txt em{font-style:normal;font-weight:700;color:#222;text-decoration:none}
+.q-hint{font-size:.79rem;color:#555;margin-top:4px}
+.scene{background:#f7f9ff;border:1px solid #dde5ff;border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:.87rem;line-height:1.9;color:#333}
+.info-box{display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin:12px 0 16px;font-size:.85rem;line-height:1.7}
+.info-label{background:#f3f4f6;color:#374151;font-weight:700;padding:10px 13px;border-bottom:1px solid #e5e7eb}
+.info-value{padding:10px 13px;border-bottom:1px solid #e5e7eb;background:white}
+.info-box .info-label:nth-last-child(2),.info-box .info-value:last-child{border-bottom:none}
+.choices{display:flex;flex-direction:column;gap:12px;margin:14px 0 18px}
+.ch{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.89rem;line-height:1.55;color:#222;user-select:none}
+.mark{width:18px;height:18px;border:2px solid #aaa;border-radius:50%;flex-shrink:0;margin-top:2px;position:relative;transition:all .15s}
+.ch.sel .mark{border-color:#1a73e8;background:#1a73e8}
+.ch.sel .mark::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:white;border-radius:50%}
+.ch.ok{color:#137333}.ch.ok .mark{border-color:#34a853;background:#34a853}
+.ch.bad{color:#b71c1c}.ch.bad .mark{border-color:#ea4335;background:#ea4335}
+.expl{display:block;font-size:.75rem;margin-top:5px;padding:5px 9px;background:rgba(0,0,0,.04);border-radius:4px;line-height:1.55;color:#555;font-weight:400}
+.fb{display:none;padding:12px 15px;border-radius:7px;margin-top:12px;font-size:.87rem;line-height:1.65;font-weight:500}
+.fb.show{display:block}.fb.ok{background:#e6f4ea;border:1.5px solid #81c995;color:#137333}.fb.fail{background:#fce8e6;border:1.5px solid #ef9a9a;color:#a50e0e}
+.sub-row{display:flex;justify-content:center;margin-top:22px}
+.sub-btn{background:white;border:2px solid #1a73e8;color:#1a73e8;border-radius:999px;padding:10px 32px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.sub-btn:hover:not(:disabled){background:#e8f0fe}.sub-btn:disabled{border-color:#9ca3af;color:#9ca3af;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-t">2025년 국가수준 초·중학생 디지털 리터러시 검사 — 초등학교</div>
+  <div class="hdr-tm">남은시간 <span id="timer">40분</span></div>
+</header>
+<div class="wrap">
+  <aside class="sb">
+    <button class="sb-mod">날씨 예측 프로그램</button>
+    <div class="sb-g" id="sbGrid"></div>
+    <div class="sb-leg">
+      <div>○ : 안 푼 문항</div>
+      <div style="color:#1a73e8;font-weight:700">● : 현재 문항</div>
+      <div style="color:#555;font-weight:700">● : 푼 문항</div>
+      <div style="margin-top:2px">클릭: 이동</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="q-row">
+      <div class="q-badge">1-4</div>
+      <div>
+        <div class="q-txt">지수는 내일 날씨를 확인하고, 학급 친구들이 안전하게 등교할 수 있도록 친구들과 함께 AI 도구를 활용해 안내 자료를 만들어서 학급 홈페이지에 올리려고 합니다. 이때 필요한 <strong>안내 자료의 형태와 내용</strong>으로 가장 적절한 것을 고르세요.</div>
+        <div class="q-hint">(정답을 선택한 후, "제출하고 이동하기" 버튼을 클릭하세요.)</div>
+      </div>
+    </div>
+
+
+    <div class="choices" id="choices">
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>① 학급 홈페이지 공지사항에 올릴 <strong>안내글</strong>을 만든다. 내용에는 <strong>내일 비 소식, 우산 챙기기, 미끄럼 주의</strong>가 들어가야 한다.</span>
+          <span class="expl" style="display:none">✅ 정답: 학급 홈페이지에 올릴 자료이므로 공지사항용 안내글이 적절합니다. 내용도 내일 비 소식, 우산 챙기기, 미끄럼 주의를 포함해 안전한 등교 안내 목적에 맞습니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>② 운동장 풍경을 보여주는 <strong>이미지</strong>를 만든다. 내용에는 <strong>맑은 하늘과 친구들이 뛰어노는 모습</strong>이 들어가야 한다.</span>
+          <span class="expl" style="display:none">맑은 하늘과 운동장 이미지는 내일 비가 오는 상황과 맞지 않습니다. 안전한 등교를 안내하는 데 필요한 정보도 부족합니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>③ 비 오는 날 분위기에 어울리는 <strong>음악</strong>을 만든다. 내용에는 <strong>비 소리와 잔잔한 멜로디</strong>가 들어가야 한다.</span>
+          <span class="expl" style="display:none">음악은 분위기를 표현할 수는 있지만, 우산을 챙기거나 미끄럼을 조심하라는 안전 정보를 전달하기에는 적절하지 않습니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>④ 날씨 예측 AI를 소개하는 <strong>긴 설명문</strong>을 만든다. 내용에는 <strong>AI가 날씨를 예측하는 원리</strong>가 자세히 들어가야 한다.</span>
+          <span class="expl" style="display:none">AI의 원리를 설명하는 글은 학습 자료로는 쓸 수 있지만, 지금 필요한 것은 친구들의 안전한 등교를 돕는 안내입니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>⑤ 친구들에게 보여줄 <strong>재미있는 영상</strong>을 만든다. 내용에는 <strong>비 오는 날 장난치는 모습</strong>이 들어가야 한다.</span>
+          <span class="expl" style="display:none">영상도 AI로 만들 수 있는 산출물 형태이지만, 장난치는 모습은 안전한 등교 안내라는 목적에 맞지 않습니다.</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="fb" id="fb"></div>
+
+    <div class="sub-row">
+      <button class="sub-btn" id="subBtn" disabled onclick="goNext()">제출하고 이동하기 →</button>
+    </div>
+  </main>
+</div>
+<script>
+const SF=[null,'stage1.html','stage2.html','stage3.html','stage4.html','stage5.html','stage6.html'];
+const CUR=4;
+const CORRECT_IDX=0;
+const TOTAL=40*60;
+if(!localStorage.getItem('m1_ts'))localStorage.setItem('m1_ts',Date.now());
+function tick(){
+  const rem=Math.max(0,TOTAL-Math.floor((Date.now()-+localStorage.getItem('m1_ts'))/1000));
+  document.getElementById('timer').textContent=Math.floor(rem/60)+'분';
+}
+setInterval(tick,30000);tick();
+function renderSB(){
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  const g=document.getElementById('sbGrid');g.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const b=document.createElement('button');b.className='sb-q';b.textContent=i;
+    if(i===4)b.classList.add('cur');
+    else{
+      if(p[`stage${i}`]?.completed)b.classList.add('done');
+      b.onclick=()=>location.href=SF[i];
+    }
+    g.appendChild(b);
+  }
+}
+renderSB();
+let done=false;
+function sel(el){
+  if(done)return;
+  done=true;
+  const items=document.querySelectorAll('.ch');
+  const idx=[...items].indexOf(el);
+  const correct=(idx===CORRECT_IDX);
+  items.forEach((c,i)=>{
+    c.style.pointerEvents='none';
+    c.querySelector('.expl').style.display='block';
+    if(i===CORRECT_IDX)c.classList.add('ok');
+    else if(i===idx)c.classList.add('bad');
+  });
+  const fb=document.getElementById('fb');
+  fb.className=correct?'fb ok show':'fb fail show';
+  fb.innerHTML=correct
+    ?'✅ 정답입니다! 학급 홈페이지에 올릴 자료이므로 공지사항용 안내글이 적절하며, 비 소식·우산 챙기기·미끄럼 주의가 포함되어야 합니다.'
+    :'아쉽네요. 초록색으로 표시된 정답과 각 선지의 설명을 확인해 보세요.';
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  p.stage4={completed:true,score:correct?1:0};
+  localStorage.setItem('module1_progress',JSON.stringify(p));
+  document.getElementById('subBtn').disabled=false;
+  renderSB();
+}
+function goNext(){location.href='stage5.html';}
+</script>
+</body>
+</html>

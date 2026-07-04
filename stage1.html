@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>1단계 — 디지털 리터러시 검사</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#222;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{background:#1b2845;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.hdr-t{font-size:.8rem;font-weight:700}
+.hdr-tm{font-size:.82rem;font-weight:700;background:white;color:#1b2845;padding:4px 14px;border-radius:4px}
+.wrap{display:grid;grid-template-columns:195px 1fr;flex:1;overflow:hidden}
+.sb{background:#f0f0f0;border-right:1px solid #d0d0d0;overflow-y:auto;padding:8px 7px;display:flex;flex-direction:column;gap:6px}
+.sb-mod{background:#1b2845;color:white;border:none;border-radius:4px;padding:7px 9px;font-size:.71rem;font-weight:700;cursor:default;text-align:left;width:100%;font-family:inherit}
+.sb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.sb-q{height:28px;border:none;border-radius:3px;background:#ccc;color:#555;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
+.sb-q.cur{background:#1a73e8;color:white;cursor:default}
+.sb-q.done{background:#555;color:white}
+.sb-leg{margin-top:auto;border:1px solid #ccc;border-radius:4px;padding:7px 9px;font-size:.66rem;color:#555;background:white;line-height:1.9}
+.main{overflow-y:auto;padding:26px 44px 60px;background:white}
+.q-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.q-badge{min-width:42px;height:42px;background:#1a73e8;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;line-height:1.2;text-align:center}
+.q-txt{font-size:.91rem;line-height:1.7}
+.q-txt em{font-style:normal;font-weight:700;color:#222;text-decoration:none}
+.q-hint{font-size:.79rem;color:#555;margin-top:4px}
+.scene{background:#f7f9ff;border:1px solid #dde5ff;border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:.87rem;line-height:1.9;color:#333}
+.choices{display:flex;flex-direction:column;gap:12px;margin:14px 0 18px}
+.ch{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.89rem;line-height:1.55;color:#222;user-select:none}
+.mark{width:18px;height:18px;border:2px solid #aaa;border-radius:50%;flex-shrink:0;margin-top:2px;position:relative;transition:all .15s}
+.ch.sel .mark{border-color:#1a73e8;background:#1a73e8}
+.ch.sel .mark::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:white;border-radius:50%}
+.ch.ok{color:#137333}
+.ch.ok .mark{border-color:#34a853;background:#34a853}
+.ch.bad{color:#b71c1c}
+.ch.bad .mark{border-color:#ea4335;background:#ea4335}
+.expl{display:block;font-size:.75rem;margin-top:5px;padding:5px 9px;background:rgba(0,0,0,.04);border-radius:4px;line-height:1.55;color:#555;font-weight:400}
+.fb{display:none;padding:12px 15px;border-radius:7px;margin-top:12px;font-size:.87rem;line-height:1.65;font-weight:500}
+.fb.show{display:block}
+.fb.ok{background:#e6f4ea;border:1.5px solid #81c995;color:#137333}
+.fb.fail{background:#fce8e6;border:1.5px solid #ef9a9a;color:#a50e0e}
+.sub-row{display:flex;justify-content:center;margin-top:22px}
+.sub-btn{background:white;border:2px solid #1a73e8;color:#1a73e8;border-radius:999px;padding:10px 32px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.sub-btn:hover:not(:disabled){background:#e8f0fe}
+.sub-btn:disabled{border-color:#9ca3af;color:#9ca3af;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-t">2025년 국가수준 초·중학생 디지털 리터러시 검사 — 초등학교</div>
+  <div class="hdr-tm">남은시간 <span id="timer">40분</span></div>
+</header>
+<div class="wrap">
+  <aside class="sb">
+    <button class="sb-mod">날씨 예측 프로그램</button>
+    <div class="sb-g" id="sbGrid"></div>
+    <div class="sb-leg">
+      <div>○ : 안 푼 문항</div>
+      <div style="color:#1a73e8;font-weight:700">● : 현재 문항</div>
+      <div style="color:#555;font-weight:700">● : 푼 문항</div>
+      <div style="margin-top:2px">클릭: 이동</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="q-row">
+      <div class="q-badge">1-1</div>
+      <div>
+        <div class="q-txt">지수는 평소에 다양한 앱과 인터넷 서비스를 사용합니다. 다음 중 AI(인공지능)가 사용된 서비스는 무엇일까요? AI가 사용된 서비스를 찾아보세요.</div>
+        <div class="q-hint">(정답을 선택한 후, "제출하고 이동하기" 버튼을 클릭하세요.)</div>
+      </div>
+    </div>
+
+    <div class="choices" id="choices">
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>① 지도 앱에서 출발지와 목적지를 입력하면 길을 안내해 주는 기능</span>
+          <span class="expl" style="display:none">출발지·목적지를 입력받아 경로를 계산하는 것은 정해진 규칙에 따른 계산이며 AI가 아닙니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>② 계산기 앱에서 숫자를 입력하면 더하고 빼는 계산을 해주는 기능</span>
+          <span class="expl" style="display:none">사칙 연산은 정해진 수식을 계산하는 것으로 AI가 아닙니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>③ 날씨 앱에서 과거 날씨와 옷차림 데이터를 학습해 날씨에 맞는 옷차림을 추천해주는 기능</span>
+          <span class="expl" style="display:none">✅ 정답: 과거 날씨와 옷차림 데이터를 학습하고, 날씨에 맞는 옷차림을 추천하므로 AI가 사용된 사례입니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>④ 시계 앱에서 내가 설정한 시간에 알람을 울려주는 기능</span>
+          <span class="expl" style="display:none">설정한 시간에 알람을 울리는 것은 단순 타이머 기능으로 AI가 아닙니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>⑤ 메모 앱에서 내가 쓴 글을 저장해 두었다가 보여주는 기능</span>
+          <span class="expl" style="display:none">글을 저장하고 불러오는 것은 데이터 저장 기능으로 AI가 아닙니다.</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="fb" id="fb"></div>
+
+    <div class="sub-row">
+      <button class="sub-btn" id="subBtn" disabled onclick="goNext()">제출하고 이동하기 →</button>
+    </div>
+  </main>
+</div>
+<script>
+const SF=[null,'stage1.html','stage2.html','stage3.html','stage4.html','stage5.html','stage6.html'];
+const CORRECT_IDX=2;
+const TOTAL=40*60;
+if(!localStorage.getItem('m1_ts'))localStorage.setItem('m1_ts',Date.now());
+function tick(){
+  const rem=Math.max(0,TOTAL-Math.floor((Date.now()-+localStorage.getItem('m1_ts'))/1000));
+  document.getElementById('timer').textContent=Math.floor(rem/60)+'분';
+}
+setInterval(tick,30000);tick();
+function renderSB(){
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  const g=document.getElementById('sbGrid');g.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const b=document.createElement('button');b.className='sb-q';b.textContent=i;
+    if(i===1)b.classList.add('cur');
+    else{
+      if(p[`stage${i}`]?.completed)b.classList.add('done');
+      b.onclick=()=>location.href=SF[i];
+    }
+    g.appendChild(b);
+  }
+}
+renderSB();
+let done=false;
+function sel(el){
+  if(done)return;
+  done=true;
+  const items=document.querySelectorAll('.ch');
+  const idx=[...items].indexOf(el);
+  const correct=(idx===CORRECT_IDX);
+  items.forEach((c,i)=>{
+    c.style.pointerEvents='none';
+    c.querySelector('.expl').style.display='block';
+    if(i===CORRECT_IDX)c.classList.add('ok');
+    else if(i===idx)c.classList.add('bad');
+  });
+  const fb=document.getElementById('fb');
+  fb.className=correct?'fb ok show':'fb fail show';
+  fb.innerHTML=correct
+    ?'✅ 정답입니다! 과거 날씨와 옷차림 데이터를 학습해 날씨에 맞는 옷차림을 추천하는 기능은 AI가 사용된 사례입니다.'
+    :'아쉽네요. 초록색으로 표시된 정답과 각 선지의 설명을 확인해 보세요.';
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  p.stage1={completed:true,score:correct?1:0};
+  localStorage.setItem('module1_progress',JSON.stringify(p));
+  document.getElementById('subBtn').disabled=false;
+}
+function goNext(){location.href='stage2.html';}
+</script>
+</body>
+</html>

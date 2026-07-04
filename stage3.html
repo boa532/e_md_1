@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>3단계 — 디지털 리터러시 검사</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#222;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{background:#1b2845;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.hdr-t{font-size:.8rem;font-weight:700}
+.hdr-tm{font-size:.82rem;font-weight:700;background:white;color:#1b2845;padding:4px 14px;border-radius:4px}
+.wrap{display:grid;grid-template-columns:195px 1fr;flex:1;overflow:hidden}
+.sb{background:#f0f0f0;border-right:1px solid #d0d0d0;overflow-y:auto;padding:8px 7px;display:flex;flex-direction:column;gap:6px}
+.sb-mod{background:#1b2845;color:white;border:none;border-radius:4px;padding:7px 9px;font-size:.71rem;font-weight:700;cursor:default;text-align:left;width:100%;font-family:inherit}
+.sb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.sb-q{height:28px;border:none;border-radius:3px;background:#ccc;color:#555;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
+.sb-q.cur{background:#1a73e8;color:white;cursor:default}
+.sb-q.done{background:#555;color:white}
+.sb-leg{margin-top:auto;border:1px solid #ccc;border-radius:4px;padding:7px 9px;font-size:.66rem;color:#555;background:white;line-height:1.9}
+.main{overflow-y:auto;padding:26px 44px 60px;background:white}
+.q-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.q-badge{min-width:42px;height:42px;background:#1a73e8;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;line-height:1.2;text-align:center}
+.q-txt{font-size:.91rem;line-height:1.7}
+.q-txt em{font-style:normal;font-weight:700;color:#222;text-decoration:none}
+.q-hint{font-size:.79rem;color:#555;margin-top:4px}
+.scene{background:#f7f9ff;border:1px solid #dde5ff;border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:.87rem;line-height:1.9;color:#333}
+.context-wrap{max-width:800px;margin:8px auto 18px;display:flex;flex-direction:column;gap:12px}
+.purpose-box{border:1.5px solid #1a73e8;border-radius:12px;overflow:hidden;background:white;box-shadow:0 2px 8px rgba(26,115,232,.08)}
+.box-hdr{background:#e8f0fe;padding:10px 16px;font-size:.82rem;font-weight:700;color:#1a73e8;border-bottom:1px solid #c6d8ff;text-align:center}
+.purpose-body{padding:14px 18px;font-size:.95rem;line-height:1.8;color:#222;text-align:center;font-weight:700}
+.chat-wrap{border:1px solid #e0e7ff;border-radius:12px;overflow:hidden;background:white;box-shadow:0 2px 8px rgba(26,115,232,.06);margin-bottom:16px}
+.chat-hdr{background:#f0f4ff;padding:10px 14px;font-size:.8rem;font-weight:700;color:#374151;border-bottom:1px solid #e0e7ff;display:flex;align-items:center;gap:6px}
+.chat-body{min-height:118px;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.msg-row{display:flex;gap:8px;align-items:flex-start}
+.msg-row.user{flex-direction:row-reverse}
+.msg-bubble{max-width:76%;padding:8px 13px;border-radius:12px;font-size:.84rem;line-height:1.6;white-space:pre-line}
+.msg-row.user .msg-bubble{background:#1a73e8;color:white;border-radius:12px 12px 3px 12px}
+.msg-row.ai .msg-bubble{background:#f3f4f6;color:#222;border-radius:12px 12px 12px 3px}
+.msg-label{font-size:.68rem;color:#9ca3af;margin-top:3px;flex-shrink:0}
+.prompt-drop-wrap{border-top:1px solid #e0e7ff;background:#fafbff;padding:12px 14px}
+.prompt-label-line{font-size:.78rem;font-weight:700;color:#374151;margin-bottom:8px}
+.drop-row{display:flex;align-items:center;gap:10px}
+.drop-zone{min-height:48px;border:2px dashed #b3c5f5;border-radius:10px;background:white;flex:1;display:flex;align-items:center;padding:8px 12px;font-size:.84rem;color:#9ca3af;line-height:1.55;transition:all .15s}
+.drop-zone.drag-over{border-color:#1a73e8;background:#e8f0fe;color:#1a73e8}
+.drop-zone.filled{border-style:solid;border-color:#1a73e8;color:#222;font-weight:600;background:white}
+.send-btn{background:#1a73e8;color:white;border:none;border-radius:8px;padding:10px 18px;font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .15s}
+.send-btn:hover:not(:disabled){background:#1557b0}
+.send-btn:disabled{background:#9ca3af;cursor:not-allowed}
+.cards-label{font-size:.8rem;color:#555;margin:14px 0 8px;font-weight:700}
+.cards-hint{font-size:.75rem;color:#777;margin-bottom:10px}
+.cards-grid{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.prompt-card{border:1.5px solid #c6d8ff;border-radius:9px;padding:10px 13px;font-size:.85rem;line-height:1.55;color:#1a73e8;background:white;cursor:grab;font-family:inherit;font-weight:600;text-align:left;transition:all .15s}
+.prompt-card:hover:not(.used){background:#e8f0fe;border-color:#1a73e8}
+.prompt-card.used{opacity:.35;cursor:not-allowed;border-color:#ccc;color:#999;background:#f9fafb}
+.prompt-card:active{cursor:grabbing}
+.expl-box{display:none;font-size:.76rem;margin-top:8px;padding:8px 10px;border-radius:6px;line-height:1.6;color:#555;background:rgba(0,0,0,.04)}
+.expl-box.show{display:block}
+.expl-box.ok{background:#e6f4ea;color:#137333}
+.expl-box.bad{background:#fce8e6;color:#a50e0e}
+.fb{display:none;padding:12px 15px;border-radius:7px;margin-top:12px;font-size:.87rem;line-height:1.65;font-weight:500}
+.fb.show{display:block}
+.fb.ok{background:#e6f4ea;border:1.5px solid #81c995;color:#137333}
+.fb.fail{background:#fce8e6;border:1.5px solid #ef9a9a;color:#a50e0e}
+.sub-row{display:flex;justify-content:center;margin-top:22px}
+.sub-btn{background:white;border:2px solid #1a73e8;color:#1a73e8;border-radius:999px;padding:10px 32px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.sub-btn:hover:not(:disabled){background:#e8f0fe}
+.sub-btn:disabled{border-color:#9ca3af;color:#9ca3af;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-t">2025년 국가수준 초·중학생 디지털 리터러시 검사 — 초등학교</div>
+  <div class="hdr-tm">남은시간 <span id="timer">40분</span></div>
+</header>
+<div class="wrap">
+  <aside class="sb">
+    <button class="sb-mod">날씨 예측 프로그램</button>
+    <div class="sb-g" id="sbGrid"></div>
+    <div class="sb-leg">
+      <div>○ : 안 푼 문항</div>
+      <div style="color:#1a73e8;font-weight:700">● : 현재 문항</div>
+      <div style="color:#555;font-weight:700">● : 푼 문항</div>
+      <div style="margin-top:2px">클릭: 이동</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="q-row">
+      <div class="q-badge">1-3</div>
+      <div>
+        <div class="q-txt">지수는 AI 도구에서 필요한 응답을 얻기 위해 질문을 더 구체적으로 바꾸려고 합니다. <em>정보 탐색 목적에 맞게 가장 잘 구체화한 요청</em>을 골라 채팅창에 넣어 보세요.</div>
+        <div class="q-hint">(아래 요청 카드 중 하나를 채팅창 입력칸으로 끌어다 놓고, "전송하기" 버튼을 클릭하세요.)</div>
+      </div>
+    </div>
+
+    <div class="context-wrap">
+      <div class="purpose-box">
+        <div class="box-hdr">탐색 목적</div>
+        <div class="purpose-body">내일 오전 체육 수업을 운동장에서 할 수 있는지 판단하려고 한다.</div>
+      </div>
+
+      <div class="chat-wrap">
+        <div class="chat-hdr">💬 AI 채팅</div>
+        <div class="chat-body" id="chatBody">
+          <div class="msg-row user" data-preset="true">
+            <div class="msg-bubble">내일 날씨 알려줘.</div>
+            <div class="msg-label">나</div>
+          </div>
+          <div class="msg-row ai" data-preset="true">
+            <div class="msg-label">AI</div>
+            <div class="msg-bubble">내일은 비가 올 수도 있어요.</div>
+          </div>
+        </div>
+        <div class="prompt-drop-wrap">
+          <div class="prompt-label-line">다시 질문하기</div>
+          <div class="drop-row">
+            <div class="drop-zone" id="dropZone">여기에 요청 카드를 놓으세요.</div>
+            <button class="send-btn" id="sendBtn" disabled onclick="submitPrompt()">전송하기 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-label">요청 카드</div>
+    <div class="cards-hint">가장 알맞은 요청 카드를 채팅창 입력칸으로 끌어다 놓으세요. 카드를 클릭해도 입력칸에 넣을 수 있습니다.</div>
+    <div class="cards-grid" id="cardsGrid">
+      <button class="prompt-card" draggable="true" data-id="0" onclick="chooseCard(this)">① 내일 체육 수업을 어디에서 하면 좋을까?</button>
+      <button class="prompt-card" draggable="true" data-id="1" onclick="chooseCard(this)">② 내일 오전 9시부터 12시까지 우리 학교 지역에 비가 오는지 알려줘.</button>
+      <button class="prompt-card" draggable="true" data-id="2" onclick="chooseCard(this)">③ 내일 비가 오면 강당에서 할 수 있는 체육 활동을 추천해줘.</button>
+      <button class="prompt-card" draggable="true" data-id="3" onclick="chooseCard(this)">④ 내일 전국 날씨와 이번 주 날씨를 모두 알려줘.</button>
+      <button class="prompt-card" draggable="true" data-id="4" onclick="chooseCard(this)">⑤ 운동장에서 체육 수업을 하면 어떤 점이 좋은지 알려줘.</button>
+    </div>
+
+    <div class="expl-box" id="explBox"></div>
+    <div class="fb" id="fb"></div>
+
+    <div class="sub-row">
+      <button class="sub-btn" id="subBtn" disabled onclick="goNext()">제출하고 이동하기 →</button>
+    </div>
+  </main>
+</div>
+<script>
+const SF=[null,'stage1.html','stage2.html','stage3.html','stage4.html','stage5.html','stage6.html'];
+const CORRECT_IDX=1;
+const TOTAL=40*60;
+if(!localStorage.getItem('m1_ts'))localStorage.setItem('m1_ts',Date.now());
+function tick(){
+  const rem=Math.max(0,TOTAL-Math.floor((Date.now()-+localStorage.getItem('m1_ts'))/1000));
+  document.getElementById('timer').textContent=Math.floor(rem/60)+'분';
+}
+setInterval(tick,30000);tick();
+function renderSB(){
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  const g=document.getElementById('sbGrid');g.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const b=document.createElement('button');b.className='sb-q';b.textContent=i;
+    if(i===3)b.classList.add('cur');
+    else{if(p[`stage${i}`]?.completed)b.classList.add('done');b.onclick=()=>location.href=SF[i];}
+    g.appendChild(b);
+  }
+}
+renderSB();
+let selectedId=null;
+let selectedText='';
+let locked=false;
+const EXPL=[
+  '체육 수업 장소를 묻고 있지만, 판단에 필요한 날씨 정보와 시간대가 드러나지 않아 원하는 답을 얻기 어렵습니다.',
+  '✅ 정답: 체육 수업 시간대와 학교 지역의 비 예보를 묻고 있어 탐색 목적에 맞는 응답을 얻기 쉽습니다.',
+  '체육 활동을 추천받는 질문입니다. 운동장 수업이 가능한지 판단하기 위한 날씨 정보 탐색 목적과는 맞지 않습니다.',
+  '정보 범위가 너무 넓습니다. 지수에게 필요한 것은 우리 학교 지역의 내일 오전 날씨 정보입니다.',
+  '운동장 수업의 장점을 묻는 질문입니다. 비 예보를 확인해 운동장 수업 가능 여부를 판단하려는 목적과 맞지 않습니다.'
+];
+
+function setupDrag(){
+  document.querySelectorAll('.prompt-card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{
+      if(locked||card.classList.contains('used')){e.preventDefault();return;}
+      e.dataTransfer.setData('text/plain',card.dataset.id);
+    });
+  });
+  const dz=document.getElementById('dropZone');
+  dz.addEventListener('dragover',e=>{if(!locked){e.preventDefault();dz.classList.add('drag-over');}});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+  dz.addEventListener('drop',e=>{
+    if(locked)return;
+    e.preventDefault();dz.classList.remove('drag-over');
+    const id=e.dataTransfer.getData('text/plain');
+    const card=document.querySelector(`.prompt-card[data-id="${id}"]`);
+    if(card)chooseCard(card);
+  });
+}
+setupDrag();
+
+function chooseCard(card){
+  if(locked)return;
+  document.querySelectorAll('.prompt-card').forEach(c=>c.classList.remove('used'));
+  card.classList.add('used');
+  selectedId=Number(card.dataset.id);
+  selectedText=card.textContent.replace(/^\d+\s*/,'').replace(/^[①②③④⑤]\s*/,'').trim();
+  const dz=document.getElementById('dropZone');
+  dz.textContent=selectedText;
+  dz.classList.add('filled');
+  document.getElementById('sendBtn').disabled=false;
+  const expl=document.getElementById('explBox');
+  expl.className='expl-box';
+  expl.innerHTML='';
+  const fb=document.getElementById('fb');
+  fb.className='fb';
+  fb.innerHTML='';
+}
+
+function addMsg(role,text){
+  const row=document.createElement('div');
+  row.className=`msg-row ${role}`;
+  const label=document.createElement('div');label.className='msg-label';
+  label.textContent=role==='user'?'나':'AI';
+  const bubble=document.createElement('div');bubble.className='msg-bubble';
+  bubble.textContent=text;
+  if(role==='user'){row.appendChild(bubble);row.appendChild(label);} else {row.appendChild(label);row.appendChild(bubble);}
+  document.getElementById('chatBody').appendChild(row);
+}
+
+function submitPrompt(){
+  if(locked||selectedId===null)return;
+  locked=true;
+  document.getElementById('sendBtn').disabled=true;
+  document.querySelectorAll('.prompt-card').forEach(c=>c.disabled=true);
+  addMsg('user',selectedText);
+  const correct=selectedId===CORRECT_IDX;
+  const aiReply=correct
+    ?'내일 오전 9시부터 12시까지 우리 학교 지역에는 비가 올 가능성이 있습니다. 운동장 수업이 가능한지 판단하려면 실제 예보를 한 번 더 확인해 보세요.'
+    :'질문이 탐색 목적에 충분히 맞지 않아, 운동장 수업이 가능한지 판단하기 어렵습니다.';
+  setTimeout(()=>addMsg('ai',aiReply),300);
+
+  const expl=document.getElementById('explBox');
+  expl.className=correct?'expl-box show ok':'expl-box show bad';
+  expl.innerHTML=EXPL[selectedId];
+  const fb=document.getElementById('fb');
+  fb.className=correct?'fb ok show':'fb fail show';
+  fb.innerHTML=correct
+    ?'✅ 정답입니다! 내일 오전 체육 시간과 학교 지역의 비 예보를 구체적으로 물으면, 운동장 수업 가능 여부를 판단하는 데 필요한 응답을 얻기 쉽습니다.'
+    :'아쉽네요. 탐색 목적에 맞게 시간, 지역, 필요한 날씨 정보가 드러나는 요청을 골라야 합니다.';
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  p.stage3={completed:true,score:correct?1:0};
+  localStorage.setItem('module1_progress',JSON.stringify(p));
+  document.getElementById('subBtn').disabled=false;
+  renderSB();
+}
+function goNext(){location.href='stage4.html';}
+</script>
+</body>
+</html>

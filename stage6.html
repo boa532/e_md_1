@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>6단계 — 디지털 리터러시 검사</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#222;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{background:#1b2845;color:white;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.hdr-t{font-size:.8rem;font-weight:700}
+.hdr-tm{font-size:.82rem;font-weight:700;background:white;color:#1b2845;padding:4px 14px;border-radius:4px}
+.wrap{display:grid;grid-template-columns:195px 1fr;flex:1;overflow:hidden}
+.sb{background:#f0f0f0;border-right:1px solid #d0d0d0;overflow-y:auto;padding:8px 7px;display:flex;flex-direction:column;gap:6px}
+.sb-mod{background:#1b2845;color:white;border:none;border-radius:4px;padding:7px 9px;font-size:.71rem;font-weight:700;cursor:default;text-align:left;width:100%;font-family:inherit}
+.sb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.sb-q{height:28px;border:none;border-radius:3px;background:#ccc;color:#555;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
+.sb-q.cur{background:#1a73e8;color:white;cursor:default}
+.sb-q.done{background:#555;color:white}
+.sb-leg{margin-top:auto;border:1px solid #ccc;border-radius:4px;padding:7px 9px;font-size:.66rem;color:#555;background:white;line-height:1.9}
+.main{overflow-y:auto;padding:26px 44px 60px;background:white}
+.q-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.q-badge{min-width:42px;height:42px;background:#1a73e8;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;line-height:1.2;text-align:center}
+.q-txt{font-size:.91rem;line-height:1.7}
+.q-txt strong{color:#222;font-weight:700}
+.q-hint{font-size:.79rem;color:#555;margin-top:4px}
+.scene{background:#f7f9ff;border:1px solid #dde5ff;border-radius:8px;padding:14px 18px;margin-bottom:14px;font-size:.87rem;line-height:1.9;color:#333}
+.ethics-note{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;line-height:1.75;color:#5d4037}
+.stage-img{width:100%;max-width:520px;display:block;margin:0 auto 18px;border-radius:10px;border:1px solid #e5e7eb}
+.choices{display:flex;flex-direction:column;gap:12px;margin:14px 0 18px}
+.ch{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.89rem;line-height:1.55;color:#222;user-select:none}
+.mark{width:18px;height:18px;border:2px solid #aaa;border-radius:50%;flex-shrink:0;margin-top:2px;position:relative;transition:all .15s}
+.ch.sel .mark{border-color:#1a73e8;background:#1a73e8}
+.ch.sel .mark::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:white;border-radius:50%}
+.ch.ok{color:#137333}
+.ch.ok .mark{border-color:#34a853;background:#34a853}
+.ch.ok .mark::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.6rem;color:white;font-weight:900}
+.ch.bad{color:#b71c1c}
+.ch.bad .mark{border-color:#ea4335;background:#ea4335}
+.ch.bad .mark::after{content:'✗';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.6rem;color:white;font-weight:900}
+.expl{display:block;font-size:.75rem;margin-top:5px;padding:5px 9px;background:rgba(0,0,0,.04);border-radius:4px;line-height:1.55;color:#555;font-weight:400}
+.fb{display:none;padding:12px 15px;border-radius:7px;margin-top:12px;font-size:.87rem;line-height:1.65;font-weight:500}
+.fb.show{display:block}
+.fb.ok{background:#e6f4ea;border:1.5px solid #81c995;color:#137333}
+.fb.fail{background:#fce8e6;border:1.5px solid #ef9a9a;color:#a50e0e}
+.sub-row{display:flex;justify-content:center;margin-top:22px}
+.sub-btn{background:white;border:2px solid #1a73e8;color:#1a73e8;border-radius:999px;padding:10px 32px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.sub-btn:hover:not(:disabled){background:#e8f0fe}
+.sub-btn:disabled{border-color:#9ca3af;color:#9ca3af;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-t">2025년 국가수준 초·중학생 디지털 리터러시 검사 — 초등학교</div>
+  <div class="hdr-tm">남은시간 <span id="timer">40분</span></div>
+</header>
+<div class="wrap">
+  <aside class="sb">
+    <button class="sb-mod">날씨 예측 프로그램</button>
+    <div class="sb-g" id="sbGrid"></div>
+    <div class="sb-leg">
+      <div>○ : 안 푼 문항</div>
+      <div style="color:#1a73e8;font-weight:700">● : 현재 문항</div>
+      <div style="color:#555;font-weight:700">● : 푼 문항</div>
+      <div style="margin-top:2px">클릭: 이동</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="q-row">
+      <div class="q-badge">1-6</div>
+      <div>
+        <div class="q-txt">지수와 친구들은 AI가 추천한 아이디어를 바탕으로 날씨 안내글을 완성하고, AI 이미지 생성 도구로 만든 그림과 함께 학급 홈페이지에 올리려고 합니다. 이때 지수와 친구들이 해야 할 행동으로 <strong>옳지 않은 것</strong>을 고르세요.</div>
+        <div class="q-hint">(정답을 선택한 후, '제출하고 이동하기' 버튼을 클릭하세요.)</div>
+      </div>
+    </div>
+    <img class="stage-img" src="1-6 이미지.png" alt="AI 생성 콘텐츠 홈페이지 공유 상황 삽화">
+
+
+    <div class="choices" id="choices">
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>① 친구들과 함께 완성한 날씨 안내글에 틀린 정보가 없는지 실제 날씨와 비교해서 확인한 후 올린다.</span>
+          <span class="expl" style="display:none">친구들과 함께 완성한 안내글이라도 틀린 정보가 있을 수 있으므로 반드시 실제 날씨와 비교해 확인해야 합니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>② 친구들과 함께 완성한 안내글이고 AI 이미지도 함께 사용할 것이므로, AI 활용 사실을 밝히지 않고 그냥 올려도 된다.</span>
+          <span class="expl" style="display:none">✅ 정답(옳지 않은 행동): AI 도구를 활용해 만든 이미지나 안내글을 공유할 때 AI 활용 사실을 밝히지 않는 것은 책임 있는 공유 원칙에 어긋납니다. AI 활용 사실을 투명하게 밝히는 것이 올바른 태도입니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>③ 날씨 안내글과 이미지를 학급 홈페이지에 올릴 때, 특정 학생의 이름이나 개인 정보가 포함되지 않았는지 확인한다.</span>
+          <span class="expl" style="display:none">홈페이지는 공개된 공간이므로 특정 학생의 이름 등 개인정보가 포함되지 않도록 확인해야 합니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>④ AI로 만든 이미지 속에 특정 친구를 불쾌하게 만들 수 있는 내용은 없는지 확인한다.</span>
+          <span class="expl" style="display:none">AI가 생성한 이미지가 특정 친구에게 불쾌감을 줄 수 있는 내용을 담고 있지 않은지 확인하는 것은 타인을 존중하는 올바른 태도입니다.</span>
+        </div>
+      </label>
+      <label class="ch" onclick="sel(this)">
+        <div class="mark"></div>
+        <div>
+          <span>⑤ 학급 홈페이지에 올리기 전에 선생님께 내용을 확인받는다.</span>
+          <span class="expl" style="display:none">학급 홈페이지도 여러 사람이 보는 공간이므로 어른의 확인을 받아 책임 있게 공유해야 합니다.</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="fb" id="fb"></div>
+
+    <div class="sub-row">
+      <button class="sub-btn" id="subBtn" disabled onclick="goNext()">제출하고 이동하기 →</button>
+    </div>
+  </main>
+</div>
+<script>
+const SF=[null,'stage1.html','stage2.html','stage3.html','stage4.html','stage5.html','stage6.html'];
+const CORRECT_IDX=1; // ② 옳지 않은 것
+const TOTAL=40*60;
+if(!localStorage.getItem('m1_ts'))localStorage.setItem('m1_ts',Date.now());
+function tick(){
+  const rem=Math.max(0,TOTAL-Math.floor((Date.now()-+localStorage.getItem('m1_ts'))/1000));
+  document.getElementById('timer').textContent=Math.floor(rem/60)+'분';
+}
+setInterval(tick,30000);tick();
+function renderSB(){
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  const g=document.getElementById('sbGrid');g.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const b=document.createElement('button');b.className='sb-q';b.textContent=i;
+    if(i===6)b.classList.add('cur');
+    else{if(p[`stage${i}`]?.completed)b.classList.add('done');b.onclick=()=>location.href=SF[i];}
+    g.appendChild(b);
+  }
+}
+renderSB();
+let done=false;
+function sel(el){
+  if(done)return;
+  done=true;
+  const items=document.querySelectorAll('.ch');
+  const idx=[...items].indexOf(el);
+  const correct=(idx===CORRECT_IDX);
+  items.forEach((c,i)=>{
+    c.style.pointerEvents='none';
+    c.querySelector('.expl').style.display='block';
+    if(i===CORRECT_IDX)c.classList.add('ok');
+    else if(i===idx)c.classList.add('bad');
+  });
+  const fb=document.getElementById('fb');
+  fb.className=correct?'fb ok show':'fb fail show';
+  fb.innerHTML=correct
+    ?'✅ 정답입니다! AI 도구를 활용해 만든 산출물은 AI 활용 사실을 밝히고 책임 있게 공유하는 것이 올바른 태도입니다.'
+    :'아쉽네요. 초록색으로 표시된 정답과 각 선지의 설명을 확인해 보세요. ②번 — AI 도구를 활용한 안내글이나 이미지를 공유할 때 AI 활용 사실을 밝히지 않는 것은 책임 있는 공유 원칙에 어긋납니다.';
+  const p=JSON.parse(localStorage.getItem('module1_progress')||'{}');
+  p.stage6={completed:true,score:correct?1:0};
+  localStorage.setItem('module1_progress',JSON.stringify(p));
+  document.getElementById('subBtn').disabled=false;
+  renderSB();
+}
+function goNext(){location.href='index.html';}
+</script>
+</body>
+</html>
